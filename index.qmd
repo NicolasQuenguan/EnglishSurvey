@@ -27,7 +27,7 @@ Para la consecución de estos objetivos, se propone la siguiente hoja de ruta co
     -   [X] Selección de la muestra.
 2.  **Calcular alpha de Cronbach**
 
-    -   [ ] Calculo por subcategorías
+    -   [X] Calculo por subcategorías
     
     -   [ ] Calculo por categorías
     
