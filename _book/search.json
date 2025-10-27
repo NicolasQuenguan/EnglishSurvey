@@ -1,0 +1,112 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "English survey",
+    "section": "",
+    "text": "Contenido\nPara este caso la consultante Julieta Garzón requiere desarrollar los siguientes objetivos de investigación:\nSu objetivo general es “analizar cómo se relacionan el nivel de inglés y las actitudes lingüísticas de los estudiantes que toman algún curso nivelatorio de inglés en la Universidad Nacional de Colombia sede Bogotá para el período 2025-2, identificando los factores principales que influyen en esta relación.”\nPara ello se especifican los siguientes objetivos específicos:\nPara la consecución de estos objetivos, se propone la siguiente hoja de ruta con su respectiva metodología.",
+    "crumbs": [
+      "Contenido"
+    ]
+  },
+  {
+    "objectID": "index.html#hoja-de-ruta",
+    "href": "index.html#hoja-de-ruta",
+    "title": "English survey",
+    "section": "Hoja de ruta",
+    "text": "Hoja de ruta\n\nEstablecer el diseño muestral a través de la encuesta piloto\n\nEstablecer variable de interés\nCalcular tamaño de muestra\nSelección de la muestra.\n\nCalcular alpha de Cronbach\n\nCalculo por subcategorías\nCalculo por categorías\n\nEstadística descriptiva y exploratoria\n\nReporte de hallazgos a través de métodos multivariados\n\nModelo de ecuaciones estructurales\n\nEstimación del modelo",
+    "crumbs": [
+      "Contenido"
+    ]
+  },
+  {
+    "objectID": "intro.html",
+    "href": "intro.html",
+    "title": "1  Diseño muestral",
+    "section": "",
+    "text": "1.1 Variable de interés\nDebido a las limitaciones logísticas para aplicar el instrumento de recolección se contempla que el diseño más plausible es un muestreo estratificado por conglomerados en una sola etapa. Se tienen 4 estratos (niveles de inglés) y partir de ahí se seleccionan cursos o grupos al azar donde se hace censo dentro del aula.\nSegún la consultante, la pregunta asociada a la variable es ANLIAN3 que según ¨Horwitz” los nervios o temor al aprender o usar una lengua extrajera es quedarse en blanco al hacer una presentación:\n“Me siento nervioso(a) cuando tengo una presentación en inglés”\nPuesto que las opciones de respuesta de presentan en una escala Likert de 5 puntos, hacemos una conversión a una respuesta dicotómica, obteniendo los siguientes resultados:\ntable(datos['ANLIAN3'])\n\nANLIAN3\n      Totalmente en desacuerdo                  En desacuerdo \n                             2                              5 \nNi de acuerdo ni en desacuerdo                     De acuerdo \n                             2                              7 \n         Totalmente de acuerdo \n                             4\nPor lo tanto se tiene que la proporción \\(11/20 = 0.55\\) de los encuestados en la prueba piloto sienten nervios al momento de hacer una presentación en inglés.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Diseño muestral</span>"
+    ]
+  },
+  {
+    "objectID": "intro.html#tamaño-de-muestra",
+    "href": "intro.html#tamaño-de-muestra",
+    "title": "1  Diseño muestral",
+    "section": "1.2 Tamaño de muestra",
+    "text": "1.2 Tamaño de muestra\nFijamos de manera a priori un error muestral de 5% ( Trujillo, Polo, and González (2023) el EM es el ancho medio del intervalo de confianza), y una confianza de 90 y 95%. Para presentar los siguientes tamaños de muestra para la proporción poblacional.\n\\[\nn = \\frac{z^2_{1- \\frac{\\alpha}{2}} p(1-p)}{\\text{EM}^2 + z^2_{1- \\frac{\\alpha}{2}} \\frac{1}{N}p(1-p)}=\\frac{n_0}{1+\\frac{n_0}{N}} \\quad \\text{con} \\quad n_0=\\frac{z^2_{1- \\frac{\\alpha}{2}} p(1-p)}{\\text{EM}^2}\n\\]\n\n# Parámetros\nN     &lt;- 1795\np     &lt;- 0.55 # ver preg más importante\n\nz_of &lt;- function(conf) qnorm(1 - (1 - conf)/2)\n\nn_prop_srs &lt;- function(N, e, conf, p = 0.55) {\n  z  &lt;- z_of(conf)\n  n0 &lt;- (z^2 * p * (1 - p)) / (e^2)\n  n  &lt;- n0 / (1+n0/N)\n  return(ceiling(n))\n} \n\n# EM=5% y confianza 90%\nn1 &lt;- n_prop_srs(N,0.05,0.90); n1\n\n[1] 234\n\n# EM=5% y confianza 90%\nn2 &lt;- n_prop_srs(N,0.05,0.95); n2\n\n[1] 314\n\n\n\nTamaño de muestra en personas\n\n\nNivel\nEM=5% y Conf=90%\nEM=5% y Conf=95%\n\n\n\n\nA1\n30\n40\n\n\nA2\n61\n81\n\n\nB1\n65\n86\n\n\nB2\n81\n108\n\n\nTotal\n237\n315\n\n\n\n\nTamaño de muestra en grupos\n\n\nNivel\nEM=5% y Conf=90%\nEM=5% y Conf=95%\n\n\n\n\nA1\n1\n2\n\n\nA2\n2\n3\n\n\nB1\n3\n3\n\n\nB2\n3\n4\n\n\nTotal\n9\n12\n\n\n\nPor las limitaciones operativas la consultante prefirió un EM=5% y Conf=90%",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Diseño muestral</span>"
+    ]
+  },
+  {
+    "objectID": "intro.html#selección-de-la-muestra",
+    "href": "intro.html#selección-de-la-muestra",
+    "title": "1  Diseño muestral",
+    "section": "1.3 Selección de la muestra",
+    "text": "1.3 Selección de la muestra\n\nset.seed(2025)\n# A1\nsample(8:15,size = 1)\n\n[1] 12\n\n# A2\nsample(16:31, size = 2)\n\n[1] 27 19\n\n# B1\nsample(32:49, size = 3)\n\n[1] 32 41 44\n\n# B2\nsample(50:71, size = 3)\n\n[1] 66 61 53\n\n\nLo anterior corresponde a los cursos seleccionados mediante un MAS a manera de filas del siguiente archivo excel Grupos Inglés.\n\n\n\n\nTrujillo, Leonardo, Mayo Luz Polo, and Luz Mery González. 2023. Notas de Clase Muestreo. Bogotá: Universidad Nacional de Colombia.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Diseño muestral</span>"
+    ]
+  },
+  {
+    "objectID": "cronbach.html",
+    "href": "cronbach.html",
+    "title": "2  Consistencia del instrumento",
+    "section": "",
+    "text": "2.1 Actitudes lingüisticas\nEn esta sección se calcula el alpha de Cronbach para los resultados obtenidos en la encuesta piloto.\nEl alpha de Cronbach es un índice de consistencia que evalúa en qué medida los ítems de una escala miden el mismo constructo. Para este caso vamos a calcularlo para cada una de las subcategorías.\nEn notación formal, si una escala tiene \\(k\\) ítems, cada uno con varianza \\(\\sigma_i^2\\), y la varianza total del puntaje compuesto es \\(\\sigma_T^2\\), entonces: \\[\n\\alpha = \\frac{k}{k - 1} \\left( 1 - \\frac{\\sum_{i=1}^{k} \\sigma_i^2}{\\sigma_T^2} \\right) \\quad \\text{donde} \\quad \\sigma^2_T = \\text{Var}\\left( \\sum_{i=1}^{k}X_i \\right)\n\\] Donde:",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Consistencia del instrumento</span>"
+    ]
+  },
+  {
+    "objectID": "cronbach.html#actitudes-lingüisticas",
+    "href": "cronbach.html#actitudes-lingüisticas",
+    "title": "2  Consistencia del instrumento",
+    "section": "",
+    "text": "CognitivoAfectivoConductual\n\n\n\nresultado_cog &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"ACLICOG1\",\"ACLICOG2\",\"ACLICOG3\",\"ACLICOG4\")\n)\n\n# Ver resultado\nresultado_cog$alpha       # Valor del alpha de Cronbach\n\n[1] 0.539973\n\nresultado_cog$alpha_drop  # Cómo cambia α si se elimina cada item\n\n          raw_alpha std.alpha   G6(smc)  average_r       S/N  alpha se\nACLICOG1  0.6751708 0.6806854 0.5942653 0.41539929 2.1317078 0.1209935\nACLICOG2  0.3489884 0.2257187 0.2720418 0.08856706 0.2915203 0.2039827\nACLICOG3  0.4975195 0.4987913 0.4832697 0.24909457 0.9951769 0.1718426\nACLICOG4- 0.3650943 0.3539571 0.3771508 0.15442577 0.5478848 0.2298282\n                var.r       med.r\nACLICOG1  0.005551793  0.43465938\nACLICOG2  0.094649026 -0.01509531\nACLICOG3  0.061794896  0.28399034\nACLICOG4- 0.071885579  0.28399034\n\n\n\n\n\nresultado_afe &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"ACLIAF1\",\"ACLIAF2\",\"ACLIAF3\")\n)\n\n# Ver resultado\nresultado_afe$alpha       # Valor del alpha de Cronbach\n\n[1] 0.7586397\n\nresultado_afe$alpha_drop  # Cómo cambia α si se elimina cada item\n\n         raw_alpha std.alpha   G6(smc) average_r       S/N   alpha se var.r\nACLIAF1  0.5855116 0.6384713 0.4689371 0.4689371 1.7660322 0.15875839    NA\nACLIAF2- 0.4385185 0.4389043 0.2811514 0.2811514 0.7822272 0.25079523    NA\nACLIAF3  0.8289157 0.8794720 0.7848728 0.7848728 7.2968256 0.06052747    NA\n             med.r\nACLIAF1  0.4689371\nACLIAF2- 0.2811514\nACLIAF3  0.7848728\n\n\n\n\n\nresultado_con &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"ACLICON1\",\"ACLICON2\",\"ACLICON3\")\n)\n\n# Ver resultado\nresultado_con$alpha       # Valor del alpha de Cronbach\n\n[1] 0.5746456\n\nresultado_con$alpha_drop  # Cómo cambia α si se elimina cada item\n\n          raw_alpha std.alpha   G6(smc) average_r       S/N  alpha se var.r\nACLICON1  0.6203554 0.6509861 0.4825644 0.4825644 1.8652153 0.1551293    NA\nACLICON2  0.2296651 0.2869031 0.1674763 0.1674763 0.4023340 0.2653315    NA\nACLICON3- 0.4173298 0.4392805 0.2814602 0.2814602 0.7834228 0.2428492    NA\n              med.r\nACLICON1  0.4825644\nACLICON2  0.1674763\nACLICON3- 0.2814602",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Consistencia del instrumento</span>"
+    ]
+  },
+  {
+    "objectID": "cronbach.html#ansiedad-lingüistica",
+    "href": "cronbach.html#ansiedad-lingüistica",
+    "title": "2  Consistencia del instrumento",
+    "section": "2.2 Ansiedad lingüistica",
+    "text": "2.2 Ansiedad lingüistica\n\nAnsiedad Comu.MiedoAprehensión\n\n\n\nresultado_ans &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"ANLIAN1\",\"ANLIAN2\",\"ANLIAN3\",\"ANLIAN4\")\n)\n\n# Ver resultado\nresultado_ans$alpha       # Valor del alpha de Cronbach\n\n[1] 0.7079253\n\nresultado_ans$alpha_drop  # Cómo cambia α si se elimina cada item\n\n         raw_alpha std.alpha   G6(smc) average_r       S/N   alpha se\nANLIAN1  0.4475806 0.4457026 0.3777931 0.2113742 0.8040857 0.20143483\nANLIAN2- 0.7860412 0.7846128 0.7672344 0.5483833 3.6428007 0.08299132\nANLIAN3  0.6345083 0.6275085 0.5556749 0.3596072 1.6846252 0.13277757\nANLIAN4  0.6828194 0.6571996 0.7290016 0.3898904 1.9171496 0.11115348\n              var.r     med.r\nANLIAN1  0.02246203 0.2219832\nANLIAN2- 0.04428574 0.5165670\nANLIAN3  0.02197530 0.3402715\nANLIAN4  0.13016927 0.3402715\n\n\n\n\n\nresultado_mie &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"ANLIMI1\",\"ANLIMI2\",\"ANLIMI3\",\"ANLIMI4\")\n)\n\n# Ver resultado\nresultado_mie$alpha       # Valor del alpha de Cronbach\n\n[1] 0.1629893\n\nresultado_mie$alpha_drop  # Cómo cambia α si se elimina cada item\n\n          raw_alpha std.alpha    G6(smc)  average_r       S/N  alpha se\nANLIMI1  0.12954545 0.1269637 0.08956636 0.04623465 0.1454277 0.3238414\nANLIMI2- 0.08314088 0.1099907 0.07909183 0.03956473 0.1235838 0.3484871\nANLIMI3  0.15138462 0.1498601 0.10683882 0.05549800 0.1762770 0.3173002\nANLIMI4  0.11730783 0.1223131 0.08819309 0.04439076 0.1393585 0.3424026\n                var.r      med.r\nANLIMI1  0.0009025606 0.04893722\nANLIMI2- 0.0022385797 0.04893722\nANLIMI3  0.0012667992 0.07007128\nANLIMI4  0.0023681394 0.07007128\n\n\n\n\n\nresultado_apr &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"ANLIAP1\",\"ANLIAP2\",\"ANLIAP3\")\n)\n\n# Ver resultado\nresultado_apr$alpha       # Valor del alpha de Cronbach\n\n[1] 0.2252373\n\nresultado_apr$alpha_drop  # Cómo cambia α si se elimina cada item\n\n          raw_alpha  std.alpha    G6(smc)  average_r        S/N  alpha se var.r\nANLIAP1   0.3730408  0.3750866  0.2308348  0.2308348  0.6002217 0.2784000    NA\nANLIAP2   0.3196240  0.3901167  0.2423261  0.2423261  0.6396580 0.2360248    NA\nANLIAP3- -0.4236253 -0.5256562 -0.2081266 -0.2081266 -0.3445443 0.5311550    NA\n              med.r\nANLIAP1   0.2308348\nANLIAP2   0.2423261\nANLIAP3- -0.2081266",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Consistencia del instrumento</span>"
+    ]
+  },
+  {
+    "objectID": "cronbach.html#prestigio-lingüistico",
+    "href": "cronbach.html#prestigio-lingüistico",
+    "title": "2  Consistencia del instrumento",
+    "section": "2.3 Prestigio lingüistico",
+    "text": "2.3 Prestigio lingüistico\n\nPrestigio abiertoCrítica al prestigio\n\n\n\nresultado_prest &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"PRLIPA1\",\"PRLIPA2\",\"PRLIPA3\")\n)\n\n# Ver resultado\nresultado_prest$alpha       # Valor del alpha de Cronbach\n\n[1] 0.7024748\n\nresultado_prest$alpha_drop  # Cómo cambia α si se elimina cada item\n\n         raw_alpha std.alpha   G6(smc) average_r      S/N  alpha se var.r\nPRLIPA1  0.7615894 0.7777243 0.6362921 0.6362921 3.498918 0.1008136    NA\nPRLIPA2- 0.5706522 0.5729795 0.4015216 0.4015216 1.341808 0.1907113    NA\nPRLIPA3  0.4191176 0.4416561 0.2834138 0.2834138 0.791011 0.2416917    NA\n             med.r\nPRLIPA1  0.6362921\nPRLIPA2- 0.4015216\nPRLIPA3  0.2834138\n\n\n\n\n\nresultado_cri &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"PRLICR1\",\"PRLICR2\")\n)\n\n# Ver resultado\nresultado_cri$alpha       # Valor del alpha de Cronbach\n\n[1] 0.8361604\n\nresultado_cri$alpha_drop  # Cómo cambia α si se elimina cada item\n\n        raw_alpha std.alpha   G6(smc) average_r      S/N alpha se var.r\nPRLICR1 0.5612053 0.7184499 0.5161703 0.7184499 2.551766       NA     0\nPRLICR2 0.9197531 0.7184499 0.5161703 0.7184499 2.551766       NA     0\n            med.r\nPRLICR1 0.7184499\nPRLICR2 0.7184499",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Consistencia del instrumento</span>"
+    ]
+  },
+  {
+    "objectID": "cronbach.html#motivación",
+    "href": "cronbach.html#motivación",
+    "title": "2  Consistencia del instrumento",
+    "section": "2.4 Motivación",
+    "text": "2.4 Motivación\n\nIntegradoraInstrumentalIntrínsecaExtrínseca\n\n\n\nresultado_inte &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"MOINT1\",\"MOINT2\",\"MOINT3\")\n)\n\n# Ver resultado\nresultado_inte$alpha       # Valor del alpha de Cronbach\n\n[1] 0.5223446\n\nresultado_inte$alpha_drop  # Cómo cambia α si se elimina cada item\n\n         raw_alpha  std.alpha    G6(smc)  average_r        S/N  alpha se var.r\nMOINT1-  0.4824121  0.5089405  0.3413281  0.3413281  1.0364130 0.2137102    NA\nMOINT2  -0.1972873 -0.2251795 -0.1011961 -0.1011961 -0.1837931 0.4745525    NA\nMOINT3   0.7158590  0.7190101  0.5612925  0.5612925  2.5588463 0.1258114    NA\n             med.r\nMOINT1-  0.3413281\nMOINT2  -0.1011961\nMOINT3   0.5612925\n\n\n\n\n\nresultado_inst &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"MOINS1\",\"MOINS2\",\"MOINS3\")\n)\n\n# Ver resultado\nresultado_inst$alpha       # Valor del alpha de Cronbach\n\n[1] 0.1914157\n\nresultado_inst$alpha_drop  # Cómo cambia α si se elimina cada item\n\n        raw_alpha  std.alpha    G6(smc)  average_r        S/N  alpha se var.r\nMOINS1 0.06818182 0.07149164 0.03707095 0.03707095 0.07699623 0.3967225    NA\nMOINS2 0.07532957 0.07554160 0.03925343 0.03925343 0.08171444 0.4123172    NA\nMOINS3 0.24420024 0.25035795 0.14309095 0.14309095 0.33396999 0.3283447    NA\n            med.r\nMOINS1 0.03707095\nMOINS2 0.03925343\nMOINS3 0.14309095\n\n\n\n\n\nresultado_intr &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"MOINTR1\",\"MOINTR2\",\"MOINTR3\")\n)\n\n# Ver resultado\nresultado_intr$alpha       # Valor del alpha de Cronbach\n\n[1] 0.8667077\n\nresultado_intr$alpha_drop  # Cómo cambia α si se elimina cada item\n\n        raw_alpha std.alpha   G6(smc) average_r       S/N   alpha se var.r\nMOINTR1 0.7636531 0.7638125 0.6178775 0.6178775  3.233924 0.10563986    NA\nMOINTR2 0.9589905 0.9589997 0.9212290 0.9212290 23.390068 0.01833776    NA\nMOINTR3 0.6786933 0.6787824 0.5137551 0.5137551  2.113154 0.14365396    NA\n            med.r\nMOINTR1 0.6178775\nMOINTR2 0.9212290\nMOINTR3 0.5137551\n\n\n\n\n\nresultado_extr &lt;- cronbach_alpha(\n  ruta = ruta,\n  archivo_datos = \"Piloto (2).xlsx\",\n  archivo_disenho = \"Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx\",\n  items_analisis = c(\"MOEX1\",\"MOEX2\",\"MOEX3\")\n)\n\n# Ver resultado\nresultado_extr$alpha       # Valor del alpha de Cronbach\n\n[1] 0.5628958\n\nresultado_extr$alpha_drop  # Cómo cambia α si se elimina cada item\n\n      raw_alpha std.alpha    G6(smc)  average_r       S/N   alpha se var.r\nMOEX1 0.1149425 0.1588171 0.08625819 0.08625819 0.1888021 0.27927329    NA\nMOEX2 0.8176439 0.8177322 0.69166405 0.69166405 4.4864313 0.08152359    NA\nMOEX3 0.1620839 0.2192012 0.12309149 0.12309149 0.2807396 0.26747421    NA\n           med.r\nMOEX1 0.08625819\nMOEX2 0.69166405\nMOEX3 0.12309149",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Consistencia del instrumento</span>"
+    ]
+  },
+  {
+    "objectID": "references.html",
+    "href": "references.html",
+    "title": "References",
+    "section": "",
+    "text": "Trujillo, Leonardo, Mayo Luz Polo, and Luz Mery González. 2023.\nNotas de Clase Muestreo. Bogotá: Universidad Nacional de\nColombia.",
+    "crumbs": [
+      "References"
+    ]
+  }
+]

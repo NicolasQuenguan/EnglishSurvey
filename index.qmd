@@ -1,0 +1,41 @@
+# Contenido {.unnumbered}
+
+Para este caso la consultante Julieta Garzón requiere desarrollar los siguientes objetivos de investigación:
+
+
+Su **objetivo general** es  ***"analizar cómo se relacionan el nivel de inglés y las actitudes lingüísticas de los estudiantes que toman algún curso nivelatorio de inglés en la Universidad Nacional de Colombia sede Bogotá para el período 2025-2, identificando los factores principales que influyen en esta relación."***
+
+Para ello se especifican los siguientes **objetivos específicos**:
+
+1. Identificar las actitudes, ansiedad, y prestigio lingüistico así como la motivación que tienen los estudiantes sobre el inglés como herramienta académica, profesional y cultural mediente la aplicación de una encuesta.
+
+2. ***"Identificar factores socieducativos y culturares que inciden en las actitudes lingüisticas hacia el inglés"*** considerando otros aspectos a través de entrevistas semiestructuradas.
+
+3. Comparar las actitudes, ansiedad lingüistica y motivación entre los 4 niveles de inglés (A1, A2, B1, B2), a partir de los hallazgos que se puedan surgir a la luz de los datos.
+
+
+Para la consecución de estos objetivos, se propone la siguiente hoja de ruta con su respectiva metodología.
+
+
+## Hoja de ruta
+
+1.  **Establecer el diseño muestral a través de la encuesta piloto**
+
+    -   [X] Establecer variable de interés
+
+    -   [X] Calcular tamaño de muestra
+    -   [X] Selección de la muestra.
+2.  **Calcular alpha de Cronbach**
+
+    -   [ ] Calculo por subcategorías
+    
+    -   [ ] Calculo por categorías
+    
+    
+2.  **Estadística descriptiva y exploratoria**
+
+    -   [ ] Reporte de hallazgos a través de métodos multivariados
+    
+3. **Modelo de ecuaciones estructurales**
+
+    -   [ ] Estimación del modelo

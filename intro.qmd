@@ -1,0 +1,189 @@
+# Diseño muestral
+
+Debido a las limitaciones logísticas para aplicar el instrumento de recolección se contempla que el diseño más plausible es un **muestreo estratificado por conglomerados en una sola etapa**. Se tienen 4 estratos (niveles de inglés) y partir de ahí se seleccionan cursos o grupos al azar donde se hace censo dentro del aula.
+
+## Variable de interés
+
+Según la consultante, la pregunta asociada a la variable es **ANLIAN3** que según ¨Horwitz" los nervios o temor al aprender o usar una lengua extrajera es quedarse en blanco al hacer una presentación:
+
+*"Me siento nervioso(a) cuando tengo una presentación en inglés"*
+
+Puesto que las opciones de respuesta de presentan en una escala Likert de 5 puntos, hacemos una conversión a una respuesta dicotómica, obteniendo los siguientes resultados:
+
+```{r librerias}
+#| echo: false
+#| warnings: false
+#| include: false
+
+library(dplyr)
+library(readxl)
+library(stringr)
+library(forcats)
+
+```
+
+```{r CargarDatos}
+#| echo: false
+
+# Rutas y lectura
+ruta <- 'C:/Users/6nico/Downloads/DL3'
+datos   <- read_xlsx(file.path(ruta, 'DLNew', 'Piloto (2).xlsx'))
+nom_col <- read_xlsx(file.path(ruta, 'Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx')) %>%
+  dplyr::pull(Nombres)
+```
+
+```{r AjusteDatos}
+#| echo: false
+
+
+# Renombrar columnas (3 columnas ID + todos los ítems)
+stopifnot(ncol(datos) == 3 + length(nom_col))
+colnames(datos) <- c('Fecha', 'Pt', 'NIA', nom_col)
+
+# Ítems (todas menos las ID)
+items <- setdiff(names(datos), c('Fecha','Pt','NIA'))
+
+# Ítems a invertir (usa intersect para evitar errores si alguno no existe)
+preg_inv <- c('ACLICOG2','ACLICOG4','ACLIAF3','ACLICON2','ACLICON3','ANLIAN2','ANLIAN4',
+              'ANLIMI4','ANLIAP3','PRLIPA4','MOINT2','MOINS3','MOINTR3','MOEX2')
+invertir <- intersect(preg_inv, items)
+
+# Niveles de Likert (ordenados)
+niveles5 <- c("Totalmente en desacuerdo","En desacuerdo",
+              "Ni de acuerdo ni en desacuerdo","De acuerdo","Totalmente de acuerdo")
+
+# 1) Normalizar y codificar TODOS los ítems como factor ordinal 1..5 con las etiquetas oficiales
+normaliza_likert <- function(x) {
+  # Si viene 1..5 numérico
+  if (is.numeric(x)) {
+    return(factor(x, levels = 1:5, labels = niveles5, ordered = TRUE))
+  }
+  # Si viene como texto (normaliza espacios y minúsculas)
+  x2  <- stringr::str_squish(stringr::str_to_lower(as.character(x)))
+  dic <- setNames(niveles5, stringr::str_to_lower(niveles5))  # mapa robusto
+  x3  <- dplyr::recode(x2, !!!dic, .default = NA_character_)
+  factor(x3, levels = niveles5, ordered = TRUE)
+}
+
+datos <- datos %>%
+  mutate(across(all_of(items), normaliza_likert))
+
+# 2) Invertir SOLO los ítems negativos vía numérica (evita warnings de fct_recode)
+datos <- datos %>%
+  mutate(
+    across(all_of(invertir),
+           ~ factor(6 - as.integer(.x),    # 1<->5, 2<->4, 3 queda igual
+                    levels = 1:5, labels = niveles5, ordered = TRUE))
+  )
+
+```
+
+```{r ANLIAN3-LIKERT}
+table(datos['ANLIAN3'])
+```
+
+Por lo tanto se tiene que la proporción $11/20 = 0.55$ de los encuestados en la prueba piloto sienten nervios al momento de hacer una presentación en inglés.
+
+## Tamaño de muestra
+
+Fijamos de manera a priori un error muestral de 5% ( @notas_de_clase el **EM** es el ancho medio del intervalo de confianza), y una confianza de 90 y 95%. Para presentar los siguientes **tamaños de muestra para la proporción poblacional.**
+
+$$
+n = \frac{z^2_{1- \frac{\alpha}{2}} p(1-p)}{\text{EM}^2 + z^2_{1- \frac{\alpha}{2}} \frac{1}{N}p(1-p)}=\frac{n_0}{1+\frac{n_0}{N}} \quad \text{con} \quad n_0=\frac{z^2_{1- \frac{\alpha}{2}} p(1-p)}{\text{EM}^2}
+$$
+
+```{r Param}
+
+# Parámetros
+N     <- 1795
+p     <- 0.55 # ver preg más importante
+
+z_of <- function(conf) qnorm(1 - (1 - conf)/2)
+
+n_prop_srs <- function(N, e, conf, p = 0.55) {
+  z  <- z_of(conf)
+  n0 <- (z^2 * p * (1 - p)) / (e^2)
+  n  <- n0 / (1+n0/N)
+  return(ceiling(n))
+} 
+
+# EM=5% y confianza 90%
+n1 <- n_prop_srs(N,0.05,0.90); n1
+
+# EM=5% y confianza 90%
+n2 <- n_prop_srs(N,0.05,0.95); n2
+```
+
+```{r TamañoPersonas}
+#| include: false
+
+# Tamaño de los grupos
+
+nA1 <- 226
+nA2 <- 461
+nB1 <- 491
+nB2 <- 617
+
+# EM 5% Conf 90%
+
+# A1
+ceiling(nA1/N * n1)
+# A2
+ceiling(nA2/N * n1)
+# A3
+ceiling(nB1/N * n1)
+# A4
+ceiling(nB2/N * n1)
+
+# EM 5% Conf 95%
+
+# A1
+ceiling(nA1/N * n2)
+# A2
+ceiling(nA2/N * n2)
+# A3
+ceiling(nB1/N * n2)
+# A4
+ceiling(nB2/N * n2)
+
+```
+
+| Nivel | EM=5% y Conf=90% | EM=5% y Conf=95% |
+|:-----:|:----------------:|:----------------:|
+|  A1   |        30        |        40        |
+|  A2   |        61        |        81        |
+|  B1   |        65        |        86        |
+|  B2   |        81        |       108        |
+| Total |       237        |       315        |
+
+: Tamaño de muestra en personas
+
+| Nivel | EM=5% y Conf=90% | EM=5% y Conf=95% |
+|:-----:|:----------------:|:----------------:|
+|  A1   |        1         |        2         |
+|  A2   |        2         |        3         |
+|  B1   |        3         |        3         |
+|  B2   |        3         |        4         |
+| Total |        9         |        12        |
+
+: Tamaño de muestra en grupos
+
+Por las limitaciones operativas la consultante prefirió un **EM=5%** y **Conf=90%**
+
+## Selección de la muestra
+
+```{r SeleccMuestra}
+#| echo: true
+
+set.seed(2025)
+# A1
+sample(8:15,size = 1)
+# A2
+sample(16:31, size = 2)
+# B1
+sample(32:49, size = 3)
+# B2
+sample(50:71, size = 3)
+```
+
+Lo anterior corresponde a los cursos seleccionados mediante un **MAS** a manera de filas del siguiente archivo excel [Grupos Inglés](https://docs.google.com/spreadsheets/d/1WYFPofOc20HR_I-Dz_0d4B2ebF5Ku3do/edit?gid=1208421838#gid=1208421838).

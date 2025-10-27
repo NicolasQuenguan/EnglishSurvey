@@ -1,0 +1,308 @@
+# Consistencia del instrumento
+
+En esta sección se calcula el **alpha de Cronbach** para los resultados obtenidos en la encuesta piloto.
+
+El **alpha de Cronbach** es un índice de consistencia que evalúa en qué medida los ítems de una escala miden el mismo constructo. Para este caso vamos a calcularlo para cada una de las subcategorías.
+
+En notación formal, si una escala tiene $k$ ítems, cada uno con varianza $\sigma_i^2$, y la varianza total del puntaje compuesto es $\sigma_T^2$, entonces: $$
+\alpha = \frac{k}{k - 1} \left( 1 - \frac{\sum_{i=1}^{k} \sigma_i^2}{\sigma_T^2} \right) \quad \text{donde} \quad \sigma^2_T = \text{Var}\left( \sum_{i=1}^{k}X_i \right)
+$$ Donde:
+
+-   $\alpha$: coeficiente de confiabilidad de Cronbach
+-   $k$: número de ítems en la escala
+-   $\sigma_i^2$: varianza del ítem $i$
+-   $\sigma_T^2$: varianza del puntaje total (suma de todos los ítems)
+
+```{r FunciónGrande}
+#| echo: false
+# ===============================================
+# FUNCIÓN: Calcular alpha de Cronbach clásico
+# ===============================================
+cronbach_alpha <- function(ruta, archivo_datos, archivo_disenho, items_analisis) {
+  # ---- Librerías ----
+  library(readxl)
+  library(dplyr)
+  library(stringr)
+  library(psych)
+  
+  # ---- Lectura de archivos ----
+  datos <- read_xlsx(file.path(ruta, 'DLNew', archivo_datos))
+  nom_col <- read_xlsx(file.path(ruta, archivo_disenho)) %>%
+    dplyr::pull(Nombres)
+  
+  # ---- Renombrar columnas ----
+  stopifnot(ncol(datos) == 3 + length(nom_col))
+  colnames(datos) <- c('Fecha','Pt','NIA', nom_col)
+  
+  # ---- Definir ítems e ítems a invertir ----
+  items <- setdiff(names(datos), c('Fecha','Pt','NIA'))
+  preg_inv <- c('ACLICOG2','ACLICOG4','ACLIAF3','ACLICON2','ACLICON3',
+                'ANLIAN2','ANLIAN4','ANLIMI4','ANLIAP3','PRLIPA4',
+                'MOINT2','MOINS3','MOINTR3','MOEX2')
+  invertir <- intersect(preg_inv, items)
+  
+  # ---- Niveles de Likert ----
+  niveles5 <- c("Totalmente en desacuerdo","En desacuerdo",
+                "Ni de acuerdo ni en desacuerdo","De acuerdo","Totalmente de acuerdo")
+  
+  # ---- Normalización de respuestas ----
+  normaliza_likert <- function(x) {
+    if (is.numeric(x)) {
+      return(factor(x, levels = 1:5, labels = niveles5, ordered = TRUE))
+    }
+    x2 <- str_squish(str_to_lower(as.character(x)))
+    dic <- setNames(niveles5, str_to_lower(niveles5))
+    x3 <- dplyr::recode(x2, !!!dic, .default = NA_character_)
+    factor(x3, levels = niveles5, ordered = TRUE)
+  }
+  
+  datos <- datos %>%
+    mutate(across(all_of(items), normaliza_likert))
+  
+  # ---- Invertir ítems negativos ----
+  datos <- datos %>%
+    mutate(across(all_of(invertir),
+                  ~ factor(6 - as.integer(.x),
+                           levels = 1:5, labels = niveles5, ordered = TRUE)))
+  
+  # ---- Convertir a numérico para el cálculo ----
+  datos_num <- datos %>%
+    mutate(across(all_of(items_analisis), as.integer))
+  
+  # ---- Calcular α de Cronbach ----
+  alpha_res <- psych::alpha(datos_num[, items_analisis], check.keys = TRUE)
+  
+  # ---- Resultado resumido ----
+  resultado <- list(
+    items = items_analisis,
+    alpha = alpha_res$total$std.alpha,
+    n_items = length(items_analisis),
+    n_obs = nrow(datos),
+    alpha_drop = alpha_res$alpha.drop
+  )
+  
+  return(resultado)
+}
+ruta <- "C:/Users/6nico/Downloads/DL3"
+```
+
+## Actitudes lingüisticas
+
+::: panel-tabset
+## Cognitivo
+
+```{r}
+#| warning: false
+resultado_cog <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("ACLICOG1","ACLICOG2","ACLICOG3","ACLICOG4")
+)
+
+# Ver resultado
+resultado_cog$alpha       # Valor del alpha de Cronbach
+resultado_cog$alpha_drop  # Cómo cambia α si se elimina cada item
+```
+
+## Afectivo
+
+```{r}
+#| warning: false
+resultado_afe <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("ACLIAF1","ACLIAF2","ACLIAF3")
+)
+
+# Ver resultado
+resultado_afe$alpha       # Valor del alpha de Cronbach
+resultado_afe$alpha_drop  # Cómo cambia α si se elimina cada item
+```
+
+## Conductual
+
+```{r}
+#| warning: false
+resultado_con <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("ACLICON1","ACLICON2","ACLICON3")
+)
+
+# Ver resultado
+resultado_con$alpha       # Valor del alpha de Cronbach
+resultado_con$alpha_drop  # Cómo cambia α si se elimina cada item
+
+```
+:::
+
+## Ansiedad lingüistica
+
+::: panel-tabset
+## Ansiedad Comu.
+
+```{r}
+#| warning: false
+
+resultado_ans <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("ANLIAN1","ANLIAN2","ANLIAN3","ANLIAN4")
+)
+
+# Ver resultado
+resultado_ans$alpha       # Valor del alpha de Cronbach
+resultado_ans$alpha_drop  # Cómo cambia α si se elimina cada item
+
+```
+
+## Miedo
+
+```{r}
+#| warning: false
+
+resultado_mie <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("ANLIMI1","ANLIMI2","ANLIMI3","ANLIMI4")
+)
+
+# Ver resultado
+resultado_mie$alpha       # Valor del alpha de Cronbach
+resultado_mie$alpha_drop  # Cómo cambia α si se elimina cada item
+
+```
+
+## Aprehensión
+
+```{r}
+#| warning: false
+
+resultado_apr <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("ANLIAP1","ANLIAP2","ANLIAP3")
+)
+
+# Ver resultado
+resultado_apr$alpha       # Valor del alpha de Cronbach
+resultado_apr$alpha_drop  # Cómo cambia α si se elimina cada item
+```
+:::
+
+## Prestigio lingüistico
+
+::: panel-tabset
+## Prestigio abierto
+
+```{r}
+#| warning: false
+
+resultado_prest <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("PRLIPA1","PRLIPA2","PRLIPA3")
+)
+
+# Ver resultado
+resultado_prest$alpha       # Valor del alpha de Cronbach
+resultado_prest$alpha_drop  # Cómo cambia α si se elimina cada item
+```
+
+## Crítica al prestigio
+
+```{r}
+#| warning: false
+
+resultado_cri <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("PRLICR1","PRLICR2")
+)
+
+# Ver resultado
+resultado_cri$alpha       # Valor del alpha de Cronbach
+resultado_cri$alpha_drop  # Cómo cambia α si se elimina cada item
+```
+:::
+
+## Motivación
+
+::: panel-tabset
+## Integradora
+
+```{r}
+#| warning: false
+
+resultado_inte <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("MOINT1","MOINT2","MOINT3")
+)
+
+# Ver resultado
+resultado_inte$alpha       # Valor del alpha de Cronbach
+resultado_inte$alpha_drop  # Cómo cambia α si se elimina cada item
+```
+
+## Instrumental
+
+```{r}
+#| warning: false
+
+resultado_inst <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("MOINS1","MOINS2","MOINS3")
+)
+
+# Ver resultado
+resultado_inst$alpha       # Valor del alpha de Cronbach
+resultado_inst$alpha_drop  # Cómo cambia α si se elimina cada item
+```
+
+## Intrínseca
+
+```{r}
+#| warning: false
+
+resultado_intr <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("MOINTR1","MOINTR2","MOINTR3")
+)
+
+# Ver resultado
+resultado_intr$alpha       # Valor del alpha de Cronbach
+resultado_intr$alpha_drop  # Cómo cambia α si se elimina cada item
+```
+
+## Extrínseca
+
+```{r}
+#| warning: false
+
+resultado_extr <- cronbach_alpha(
+  ruta = ruta,
+  archivo_datos = "Piloto (2).xlsx",
+  archivo_disenho = "Diseño de cuestionario - actitudes lingüísticas y factores afectivos (1).xlsx",
+  items_analisis = c("MOEX1","MOEX2","MOEX3")
+)
+
+# Ver resultado
+resultado_extr$alpha       # Valor del alpha de Cronbach
+resultado_extr$alpha_drop  # Cómo cambia α si se elimina cada item
+
+```
+:::
